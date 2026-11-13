@@ -1,0 +1,14 @@
+{
+    "name": "GAToolkit.Weather.Water",
+    "rootNamespace": "",
+    "references": ["GAToolkit.Weather", "GAToolkit.Water"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
