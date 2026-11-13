@@ -1,0 +1,14 @@
+{
+    "name": "GAToolkit.Weather.Cozy",
+    "rootNamespace": "",
+    "references": ["GAToolkit.Weather", "DistantLands.Cozy.Runtime"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["GA_COZY"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
