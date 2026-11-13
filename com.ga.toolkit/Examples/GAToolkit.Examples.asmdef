@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "GAToolkit",
+        "GAToolkit.Weather",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
