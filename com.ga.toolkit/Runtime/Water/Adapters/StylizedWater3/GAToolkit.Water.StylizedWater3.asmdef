@@ -1,0 +1,14 @@
+{
+    "name": "GAToolkit.Water.StylizedWater3",
+    "rootNamespace": "",
+    "references": ["GAToolkit.Water", "sc.stylizedwater3.runtime", "Unity.Mathematics"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": ["GA_STYLIZEDWATER3"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
