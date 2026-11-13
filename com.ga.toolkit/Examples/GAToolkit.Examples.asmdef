@@ -4,6 +4,7 @@
     "references": [
         "GAToolkit",
         "GAToolkit.Weather",
+        "GAToolkit.Water",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
