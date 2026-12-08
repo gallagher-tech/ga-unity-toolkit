@@ -47,8 +47,10 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
     [Serializable]
     public class WaterEffectSettings
     {
-        [Range(0f, 1f), Tooltip("Rain ripples the water always has, rain or not. 0 = none.")]
+        [Range(0f, 1f), Tooltip("Rain ripples the water always has, even with no rain in the weather. 0 = none.")]
         public float rainRipples;
+        [Tooltip("On = when it rains in the weather, the water gets rain ripples to match (more rain, more ripples). Only used when the water is paired with weather (combined designer).")]
+        public bool followRain = true;
 
         [Min(1f), Tooltip("Radius (metres) around the camera that gets ripples.")]
         public float rippleRadius = 25f;

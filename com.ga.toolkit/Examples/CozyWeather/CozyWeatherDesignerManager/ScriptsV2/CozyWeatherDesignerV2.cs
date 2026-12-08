@@ -82,6 +82,33 @@ namespace GAToolkit.Examples.CozyDesignerV2
         /// <summary>Where day-changing values are read and keyed: the sun's position on its path, not the clock.</summary>
         private float Day => driver.SunPosition;
 
+        // Hosted: the combined weather + water designer owns the canvas, saving, the status line and the camera.
+        private Canvas hostCanvas;
+        private float hostToolbarY;
+        private float hostWindowsTop;
+        private Action<string> hostStatus;
+        private bool Hosted => hostCanvas != null;
+
+        #endregion
+
+        #region Hosting
+
+        /// <summary>
+        /// Called by a host designer before Start: this designer then builds into the host's canvas, puts
+        /// its tabs on a toolbar row at <paramref name="toolbarY"/> (no New / Save / status of its own),
+        /// leaves the camera to the host and reports messages through <paramref name="status"/>.
+        /// </summary>
+        public void Host(Canvas canvas, float toolbarY, Action<string> status, float windowsTop = -1f)
+        {
+            hostCanvas = canvas;
+            hostToolbarY = toolbarY;
+            hostWindowsTop = windowsTop >= 0f ? windowsTop : toolbarY + 46f;
+            hostStatus = status;
+        }
+
+        /// <summary>For a host: re-reads every row (after New or loading).</summary>
+        public void RefreshEverything() => RefreshAll();
+
         #endregion
 
         #region Life cycle
@@ -99,9 +126,13 @@ namespace GAToolkit.Examples.CozyDesignerV2
             FillTextureLibrary();
 
             DesignerUI.EnsureEventSystem();
-            canvas = DesignerUI.CreateCanvas("Weather Designer V2 UI", transform);
-            ColorPicker.Canvas = canvas.transform;
-            Tooltip.Canvas = canvas.transform;
+            if (Hosted) canvas = hostCanvas;
+            else
+            {
+                canvas = DesignerUI.CreateCanvas("Weather Designer V2 UI", transform);
+                ColorPicker.Canvas = canvas.transform;
+                Tooltip.Canvas = canvas.transform;
+            }
 
             BuildToolbar();
             BuildTimeline();
@@ -109,11 +140,22 @@ namespace GAToolkit.Examples.CozyDesignerV2
             BuildSkyWindow();
             BuildCloudsWindow();
             BuildElementsWindow();
-            skyWindow.SetVisible(false);
-            cloudsWindow.SetVisible(false);
-            elementsWindow.SetVisible(false);
+            // Everything starts closed: a tab is the first click.
+            foreach (var w in new[] { sunWindow, skyWindow, cloudsWindow, elementsWindow })
+                w.SetVisible(false);
+            if (Hosted)
+            {
+                // Below the host's extra toolbar rows (the timeline stays at the bottom).
+                float drop = hostWindowsTop - 56f;
+                foreach (var w in new[] { sunWindow, skyWindow, cloudsWindow, elementsWindow })
+                {
+                    w.Rect.anchoredPosition += new Vector2(0f, -drop);
+                    w.Rect.sizeDelta -= new Vector2(0f, drop);
+                }
+            }
             palette = DayPalette.Create(canvas.transform, driver, dayValues.Where(v => v.IsColor).ToList(), RefreshAll);
             graph = DayGraph.Create(canvas.transform, driver);
+            if (Hosted) palette.WindowRect.anchoredPosition += new Vector2(0f, -(hostWindowsTop - 56f)); // still fits above the timeline
 
             var cam = Camera.main;
             if (cam != null)
@@ -129,7 +171,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
             if (canvas == null) return;
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.hKey.wasPressedThisFrame && !AnyInputFocused())
+            if (!Hosted && keyboard != null && keyboard.hKey.wasPressedThisFrame && !AnyInputFocused())
                 canvas.enabled = !canvas.enabled;
 
             UpdateCamera();
@@ -197,7 +239,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
         {
             var mouse = Mouse.current;
             var cam = Camera.main;
-            if (!cameraLook || mouse == null || cam == null) return;
+            if (Hosted || !cameraLook || mouse == null || cam == null) return; // hosted: the water designer flies the camera
             if (mouse.rightButton.wasPressedThisFrame && DesignerUI.PointerOverUI) return;
             if (!mouse.rightButton.isPressed) return;
 
@@ -209,7 +251,8 @@ namespace GAToolkit.Examples.CozyDesignerV2
 
         private void Status(string text)
         {
-            if (statusLabel != null) statusLabel.text = text;
+            if (hostStatus != null) hostStatus(text);
+            else if (statusLabel != null) statusLabel.text = text;
         }
 
         #endregion
@@ -221,17 +264,27 @@ namespace GAToolkit.Examples.CozyDesignerV2
             var bar = DesignerUI.NewRect("Toolbar", canvas.transform);
             bar.anchorMin = bar.anchorMax = new Vector2(0f, 1f);
             bar.pivot = new Vector2(0f, 1f);
-            bar.anchoredPosition = new Vector2(10f, -10f);
+            bar.anchoredPosition = new Vector2(10f, Hosted ? -hostToolbarY : -10f);
             bar.sizeDelta = new Vector2(1900f, 36f);
             DesignerUI.AddImage(bar.gameObject, DesignerUI.Style.TitleBar);
             var row = DesignerUI.Row(bar, "Buttons", 4f);
             DesignerUI.Stretch(row, 4f, 4f, 4f, 4f);
 
+            if (Hosted) DesignerUI.Label(row, "Weather", 80f, DesignerUI.Style.TextDim);
             DesignerUI.Button(row, "Sun", () => sunWindow.Toggle(), 100f);
             DesignerUI.Button(row, "Sky", () => skyWindow.Toggle(), 100f);
             DesignerUI.Button(row, "Clouds", () => cloudsWindow.Toggle(), 100f);
             DesignerUI.Button(row, "Elements", () => elementsWindow.Toggle(), 100f);
             DesignerUI.Label(row, "", 20f);
+            if (Hosted)
+            {
+                // The host has New, Save and the status line; the weather row keeps the speed readout.
+                statusLabel = null;
+                var spacer = DesignerUI.Label(row, "", 10f);
+                DesignerUI.Layout(spacer, flexibleWidth: 1f);
+                BuildSpeedLabel(row);
+                return;
+            }
             // New throws away unsaved edits, so it asks first.
             var newButton = DesignerUI.Button(row, "New", () => ConfirmDialog.Show(canvas.transform, "Start a new environment?",
                 "Any changes you haven't saved will be lost. Your saved environments won't be changed.\n\n" +
@@ -256,8 +309,15 @@ namespace GAToolkit.Examples.CozyDesignerV2
             statusLabel = DesignerUI.Text(row, driver.Source != null ? "Editing " + driver.Source.name : "Editing the scene's sky (not saved yet)",
                 DesignerUI.Style.SmallFontSize, DesignerUI.Style.TextDim);
             DesignerUI.Layout(statusLabel, flexibleWidth: 1f);
+            BuildSpeedLabel(row);
 
-            // Speed readout: green when smooth; amber and naming the heaviest effect when slow. Click = open Elements.
+            DesignerUI.Label(row, "", 10f);
+            DesignerUI.Label(row, "H: hide UI    Right mouse: look", 230f, DesignerUI.Style.TextDim);
+        }
+
+        /// <summary>Speed readout: green when smooth; amber and naming the heaviest effect when slow. Click = open Elements.</summary>
+        private void BuildSpeedLabel(RectTransform row)
+        {
             speedLabel = DesignerUI.Text(row, "", DesignerUI.Style.SmallFontSize, DesignerUI.Style.TextDim);
             speedLabel.alignment = TextAlignmentOptions.MidlineRight;
             DesignerUI.Layout(speedLabel, preferredWidth: 380f);
@@ -267,9 +327,6 @@ namespace GAToolkit.Examples.CozyDesignerV2
                 "How smoothly the scene is running, measured in the Editor; a finished build runs faster. " +
                 "When it's slow, it names the effect with the most particles. Click to open Elements, where each effect's " +
                 "Performance section shows its live count.");
-
-            DesignerUI.Label(row, "", 10f);
-            DesignerUI.Label(row, "H: hide UI    Right mouse: look", 230f, DesignerUI.Style.TextDim);
         }
 
         private TextMeshProUGUI speedLabel;

@@ -65,6 +65,18 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
         /// <summary>Extra rain ripples for trying things out in the designer; never saved.</summary>
         public float PreviewRain { get; set; }
 
+        /// <summary>The weather's rain (0..1), passed in every frame by whatever pairs this water with weather (e.g. the combined designer).</summary>
+        public float LiveRain { get; private set; }
+
+        /// <summary>True once something passes in the weather's rain.</summary>
+        public bool HasLiveRain { get; private set; }
+
+        public void SetLiveRain(float rain)
+        {
+            HasLiveRain = true;
+            LiveRain = Mathf.Clamp01(rain);
+        }
+
         /// <summary>Called by saving: later saves this session go to the same asset.</summary>
         public void SetSource(WaterEnvironment saved) => environment = saved;
 
@@ -109,7 +121,8 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
 
         void Update()
         {
-            if (Working != null) Apply();
+            if (Working == null) return;
+            Apply();
         }
 
         void OnDestroy()
@@ -119,11 +132,13 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             if (runtimeState != null) Destroy(runtimeState);
         }
 
-        /// <summary>Rain ripples: the environment's own, raised by the designer's Preview rain.</summary>
+        /// <summary>Rain ripples: the environment's own, raised by the weather's rain (if Follow the rain is on) and the designer's Preview rain.</summary>
         public void ModifyWater(ref ResolvedWater water)
         {
             if (Working == null) return;
-            water.RainRipples = Mathf.Max(water.RainRipples, Working.effects.rainRipples, PreviewRain);
+            var fx = Working.effects;
+            float weatherRain = fx.followRain ? LiveRain : 0f;
+            water.RainRipples = Mathf.Max(water.RainRipples, fx.rainRipples, weatherRain, PreviewRain);
         }
 
         /// <summary>
@@ -194,12 +209,13 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
         {
             var m = Working.material;
             var profile = Working.waveProfile;
+            if (m != null && profile != shownProfile && profile != null && profile.shaderParametersLUT != null)
+                m.SetTexture(ShaderParams.Properties._WaveProfile, profile.shaderParametersLUT);
+
             if (m != null && (m != shownMaterial || profile != shownProfile))
             {
                 shownMaterial = m;
                 shownProfile = profile;
-                if (profile != null && profile.shaderParametersLUT != null)
-                    m.SetTexture(ShaderParams.Properties._WaveProfile, profile.shaderParametersLUT);
                 if (adapter != null) adapter.UseMaterial(m, profile);
                 else waterObject.AssignMaterial(m);
             }

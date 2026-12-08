@@ -16,7 +16,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
 {
     /// <summary>
     /// Water designer V2. Press Play and customise the scene's Stylized Water 3 water on screen, one
-    /// part at a time - no water states yet, no weather link (that comes in the combined designer).
+    /// part at a time - no water states yet. Paired with weather (combined designer), rain ripples can follow the rain.
     ///
     /// Toolbar windows (drag by the title, resize from the corner):
     /// - Waves: water type (sea/lake or river), wave shape, height, steepness, speed, flow.
@@ -25,7 +25,10 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
     /// - Light: lighting and shadows, sun glint, reflections (sky, screen-space, planar), refraction,
     ///   translucency, caustics.
     /// - Shore: foam where the water meets objects, soft edge.
-    /// - Effects: rain ripples, splashes and wake foam (the toolkit's own), with tests.
+    /// - Rain, splashes, wakes: rain ripples (optionally following the weather's rain), splashes and
+    ///   wake foam (the toolkit's own), with tests.
+    /// - Mood (Calm / Breezy / Stormy): a starting point that sets the waves, open-water foam and
+    ///   Follow the rain in one go. Never touches colour.
     /// - Floating objects: drop crates, run the boat, tune an object's buoyancy and wake. These are
     ///   scene objects, not part of the water environment; Keep copies them back after Play.
     ///
@@ -89,6 +92,40 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
         private WaterEnvironment Env => driver.Working;
         private Material Mat => driver.Working.material;
 
+        // Hosted: the combined weather + water designer owns the canvas, saving and the status line.
+        private Canvas hostCanvas;
+        private float hostToolbarY;
+        private float hostWindowsTop;
+        private Action<string> hostStatus;
+        private bool Hosted => hostCanvas != null;
+
+        #endregion
+
+        #region Hosting
+
+        /// <summary>
+        /// Called by a host designer before Start: this designer then builds into the host's canvas, puts
+        /// its tabs on a toolbar row at <paramref name="toolbarY"/> (no New / Save / status of its own),
+        /// starts with its windows closed and reports messages through <paramref name="status"/>.
+        /// </summary>
+        public void Host(Canvas canvas, float toolbarY, Action<string> status, float windowsTop = -1f)
+        {
+            hostCanvas = canvas;
+            hostToolbarY = toolbarY;
+            hostWindowsTop = windowsTop >= 0f ? windowsTop : toolbarY + 46f;
+            hostStatus = status;
+        }
+
+        /// <summary>For a host: re-reads every row (after New or loading).</summary>
+        public void RefreshEverything() => RefreshAll();
+
+        /// <summary>For a host: closes every water window (so the host can open one tab set at a time).</summary>
+        public void CloseWindows()
+        {
+            foreach (var w in new[] { wavesWindow, colourWindow, surfaceWindow, lightWindow, shoreWindow, effectsWindow, floatingWindow })
+                if (w != null) w.SetVisible(false);
+        }
+
         #endregion
 
         #region Life cycle
@@ -107,9 +144,13 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             if (crateTemplate != null) crateTemplate.SetActive(false);
 
             DesignerUI.EnsureEventSystem();
-            canvas = DesignerUI.CreateCanvas("Water Designer V2 UI", transform);
-            ColorPicker.Canvas = canvas.transform;
-            Tooltip.Canvas = canvas.transform;
+            if (Hosted) canvas = hostCanvas;
+            else
+            {
+                canvas = DesignerUI.CreateCanvas("Water Designer V2 UI", transform);
+                ColorPicker.Canvas = canvas.transform;
+                Tooltip.Canvas = canvas.transform;
+            }
 
             BuildToolbar();
             BuildWavesWindow();
@@ -119,8 +160,19 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             BuildShoreWindow();
             BuildEffectsWindow();
             BuildFloatingWindow();
-            foreach (var w in new[] { colourWindow, surfaceWindow, lightWindow, shoreWindow, effectsWindow, floatingWindow })
+            // Everything starts closed: Mood (left) or a tab is the first click.
+            foreach (var w in new[] { wavesWindow, colourWindow, surfaceWindow, lightWindow, shoreWindow, effectsWindow, floatingWindow })
                 w.SetVisible(false);
+            if (Hosted)
+            {
+                // Below the host's extra toolbar rows.
+                float drop = hostWindowsTop - 56f;
+                foreach (var w in new[] { wavesWindow, colourWindow, surfaceWindow, lightWindow, shoreWindow, effectsWindow, floatingWindow })
+                {
+                    w.Rect.anchoredPosition += new Vector2(0f, -drop);
+                    w.Rect.sizeDelta -= new Vector2(0f, drop);
+                }
+            }
             RefreshAll();
 
             var cam = Camera.main;
@@ -137,7 +189,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             if (canvas == null) return;
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.hKey.wasPressedThisFrame && !AnyInputFocused())
+            if (!Hosted && keyboard != null && keyboard.hKey.wasPressedThisFrame && !AnyInputFocused())
                 canvas.enabled = !canvas.enabled;
 
             UpdateCamera();
@@ -164,6 +216,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
 
         private void RefreshAll()
         {
+            moodBaseline = MoodValues(); // a wholesale change (start, New, a preset, a mood): Mood can replace it without asking
             foreach (var list in refreshers.Values)
                 foreach (var r in list) r(true);
         }
@@ -209,7 +262,8 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
 
         private void Status(string text)
         {
-            if (statusLabel != null) statusLabel.text = text;
+            if (hostStatus != null) hostStatus(text);
+            else if (statusLabel != null) statusLabel.text = text;
         }
 
         /// <summary>SW3 wave profiles and water materials in the project (Editor only; a build offers the current ones).</summary>
@@ -248,21 +302,24 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             var bar = DesignerUI.NewRect("Toolbar", canvas.transform);
             bar.anchorMin = bar.anchorMax = new Vector2(0f, 1f);
             bar.pivot = new Vector2(0f, 1f);
-            bar.anchoredPosition = new Vector2(10f, -10f);
+            bar.anchoredPosition = new Vector2(10f, Hosted ? -hostToolbarY : -10f);
             bar.sizeDelta = new Vector2(1900f, 36f);
             DesignerUI.AddImage(bar.gameObject, DesignerUI.Style.TitleBar);
             var row = DesignerUI.Row(bar, "Buttons", 4f);
             DesignerUI.Stretch(row, 4f, 4f, 4f, 4f);
 
+            if (Hosted) DesignerUI.Label(row, "Water", 80f, DesignerUI.Style.TextDim);
+            BuildMoodButton(row);
             DesignerUI.Button(row, "Waves", () => wavesWindow.Toggle(), 84f);
             DesignerUI.Button(row, "Colour", () => colourWindow.Toggle(), 84f);
             DesignerUI.Button(row, "Surface", () => surfaceWindow.Toggle(), 84f);
             DesignerUI.Button(row, "Light", () => lightWindow.Toggle(), 84f);
             DesignerUI.Button(row, "Shore", () => shoreWindow.Toggle(), 84f);
-            DesignerUI.Button(row, "Effects", () => effectsWindow.Toggle(), 84f);
+            DesignerUI.Button(row, "Rain, splashes, wakes", () => effectsWindow.Toggle(), 170f);
             var floating = DesignerUI.Button(row, "Floating objects", () => floatingWindow.Toggle(), 130f);
             Tooltip.Add(floating.gameObject, null, "Try floating objects: drop crates, run the boat, tune an object's buoyancy and wake. " +
                 "These belong to the scene's objects, not to the water environment.");
+            if (Hosted) return; // the host has New, Save, the status line and the hints
             DesignerUI.Label(row, "", 20f);
             // New throws away unsaved edits, so it asks first.
             var newButton = DesignerUI.Button(row, "New", () => ConfirmDialog.Show(canvas.transform, "Start new water?",
@@ -542,7 +599,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
                 : $"Optional. Starting point: <b>{(string.IsNullOrEmpty(driver.StartedFrom) ? "the scene's water" : driver.StartedFrom)}</b> until you've saved your edits.";
             var startNote = DesignerUI.Note(start, StartText());
             OnRefresh(all => { if (all) startNote.text = StartText(); });
-            DesignerUI.Note(start, "Changing replaces every look and motion setting (all tabs except Effects and planar reflections).", DesignerUI.Style.Warning);
+            DesignerUI.Note(start, "Changing replaces every look and motion setting (all tabs except Rain, splashes, wakes and planar reflections).", DesignerUI.Style.Warning);
             if (presets.Count == 0) DesignerUI.Note(start, "No SW3 water materials found in the project (presets are listed in the Editor only).");
             foreach (var p in presets)
             {
@@ -709,7 +766,8 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             var reflections = DesignerUI.Foldout(c, "Reflections", true).Body;
             DesignerUI.Note(reflections, "Water reflections come in up to three layers. <b>Sky</b>: the scene's sky reflection, always the base. " +
                                          "<b>Screen-space</b>: things on screen, drawn over the sky. <b>Planar</b>: a true mirror image, drawn over everything. " +
-                                         "In the combined weather + water designer, the sky layer comes from Sky > Reflections.");
+                                         "In the combined weather + water designer, the sky layer comes from the weather's Sky > Reflections: raise its resolution if calm water looks soft. " +
+                                         "A Reflection Probe in the scene replaces the sky layer near it. With Mirror image on, the sky layer barely shows.");
             MatToggle(reflections, "_EnvironmentReflectionsOn", "Sky reflections", "Reflect the scene's sky (its reflection probe or skybox). Off = no reflections except screen-space and planar.");
             var refl = new List<GameObject>
             {
@@ -822,13 +880,103 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
 
         #endregion
 
+        #region Mood
+
+        /// <summary>
+        /// A starting point for how the water moves: sets the waves, the open-water foam and Follow the
+        /// rain in one go, then everything stays editable in the tabs. Never touches colour, light,
+        /// shore or the SW3 style. Applied once: nothing is kept or reverted afterwards.
+        /// </summary>
+        private class Mood
+        {
+            public string Name, Blurb;
+            public float Height, Steepness, Length, Speed, FoamAmount, CrestFrom, CrestFull;
+            public bool Foam, FollowRain;
+        }
+
+        // Calibrated against SW3's Ocean material (height 1, steepness 1.56, crests 0.58 to 0.8 m).
+        private static readonly Mood[] Moods =
+        {
+            new Mood { Name = "Calm", Blurb = "flat, glassy water with a slow, gentle swell and no whitecaps",
+                       Height = 0.2f, Steepness = 0.5f, Length = 1.4f, Speed = 0.7f, Foam = false, FoamAmount = 0f, CrestFrom = 1.5f, CrestFull = 2.5f, FollowRain = false },
+            new Mood { Name = "Breezy", Blurb = "a nice day with some chop and a few whitecaps on the peaks",
+                       Height = 0.6f, Steepness = 1.5f, Length = 1f, Speed = 1f, Foam = true, FoamAmount = 0.05f, CrestFrom = 0.5f, CrestFull = 0.9f, FollowRain = false },
+            new Mood { Name = "Stormy", Blurb = "a wild, dangerous sea: tall, steep, short, fast waves, heavy whitecaps and ripples from the rain",
+                       Height = 1.6f, Steepness = 3.5f, Length = 0.7f, Speed = 1.8f, Foam = true, FoamAmount = 0.35f, CrestFrom = 0.2f, CrestFull = 0.7f, FollowRain = true },
+        };
+
+        // The values the mood touches, as they were after the last mood (or at the start): edits since then ask before being replaced.
+        private float[] moodBaseline;
+
+        private float[] MoodValues()
+        {
+            var crest = Mat.HasProperty("_FoamCrestMinMaxHeight") ? Mat.GetVector("_FoamCrestMinMaxHeight") : Vector4.zero;
+            return new[]
+            {
+                GetFloat("_WavesOn"), GetFloat("_WaveHeight"), GetFloat("_WaveSteepness"), GetFloat("_WaveFrequency"), GetFloat("_WaveSpeed"),
+                GetFloat("_FoamOn"), GetFloat("_FoamBaseAmount"), crest.x, crest.y, Env.effects.followRain ? 1f : 0f,
+            };
+        }
+
+        private bool EditedSinceMood()
+        {
+            if (moodBaseline == null) return false;
+            var now = MoodValues();
+            for (int i = 0; i < now.Length; i++)
+                if (!Mathf.Approximately(now[i], moodBaseline[i])) return true;
+            return false;
+        }
+
+        private void BuildMoodButton(Transform row)
+        {
+            Button button = null;
+            button = DesignerUI.Button(row, "Mood", () =>
+                PopupMenu.Show((RectTransform)button.transform, Moods.Select(m => m.Name).ToList(), -1, i => PickMood(Moods[i])), 90f);
+            Tooltip.Add(button.gameObject, null, "A starting point for how the water moves. Sets the waves, the foam on open water " +
+                "and Follow the rain; you can change any of it afterwards. Never changes the colour.\n\n" +
+                string.Join("\n", Moods.Select(m => $"{m.Name}: {m.Blurb}.")));
+        }
+
+        private void PickMood(Mood mood)
+        {
+            if (!EditedSinceMood()) { ApplyMood(mood); return; }
+            ConfirmDialog.Show(canvas.transform, $"Apply {mood.Name}?",
+                "Replaces your Waves settings and the foam on open water (Surface tab), and sets Follow the rain. " +
+                "Colour, light and shore stay as they are.",
+                "Apply", () => ApplyMood(mood));
+        }
+
+        private void ApplyMood(Mood mood)
+        {
+            SetFloat("_WavesOn", 1f);
+            SetFloat("_WaveHeight", mood.Height);
+            SetFloat("_WaveSteepness", mood.Steepness);
+            SetFloat("_WaveFrequency", mood.Length);
+            SetFloat("_WaveSpeed", mood.Speed);
+            // Calm leaves foam on if it was: patches can stay, there are just no whitecaps.
+            if (mood.Foam) SetFloat("_FoamOn", 1f);
+            SetFloat("_FoamBaseAmount", mood.FoamAmount);
+            if (Mat.HasProperty("_FoamCrestMinMaxHeight"))
+            {
+                var crest = Mat.GetVector("_FoamCrestMinMaxHeight");
+                Mat.SetVector("_FoamCrestMinMaxHeight", new Vector4(mood.CrestFrom, mood.CrestFull, crest.z, crest.w));
+            }
+            Env.effects.followRain = mood.FollowRain;
+            SyncKeywords();
+            RefreshAll();
+            Status($"{mood.Name}: waves and foam set. Change anything in the tabs; colour wasn't touched.");
+        }
+
+        #endregion
+
         #region Effects
 
         private void BuildEffectsWindow()
         {
-            effectsWindow = building = DesignerWindow.Create(canvas.transform, "Effects", new Vector2(1360f, 56f), new Vector2(440f, 860f));
+            effectsWindow = building = DesignerWindow.Create(canvas.transform, "Rain, splashes, wakes", new Vector2(1360f, 56f), new Vector2(440f, 860f));
             var c = effectsWindow.Content;
-            DesignerUI.Note(c, "Rain ripples, splashes and wake foam are the toolkit's own particles (the scene's Water Effects).");
+            DesignerUI.Note(c, "Small details drawn on top of the water: ripples from raindrops, splashes when things hit the water, " +
+                               "and foam trails behind moving objects.");
             if (driver.Effects == null)
             {
                 DesignerUI.Note(c, "No Water Effects in the scene, so these settings are saved but not shown.", DesignerUI.Style.Warning);
@@ -836,12 +984,23 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             var fx = new Func<WaterEffectSettings>(() => Env.effects);
 
             var rain = DesignerUI.Foldout(c, "Rain ripples", true).Body;
-            EnvSlider(rain, "Always", 0f, 1f, () => fx().rainRipples, v => fx().rainRipples = v,
-                "Rain ripples this water always has, rain or not. 0 = only when it rains (in the combined designer, rain adds ripples).");
-            var preview = DesignerUI.SliderRow(rain, "Preview rain (test)", 0f, 1f, driver.PreviewRain, v => driver.PreviewRain = v);
-            Tooltip.Add(preview.Root.gameObject, preview.Label, "Try ripples as if it were raining. Not saved.");
+            EnvToggle(rain, "Follow the rain", () => fx().followRain, v => fx().followRain = v,
+                "On = when it rains in the weather, raindrop ripples appear to match: light rain, a few; heavy rain, lots. " +
+                "Snow makes none. Only works when this water is paired with weather (combined weather + water designer).");
+            var rainNow = DesignerUI.Note(rain, "");
+            OnRefresh(_ =>
+            {
+                bool show = driver.HasLiveRain && fx().followRain;
+                rainNow.gameObject.SetActive(show);
+                if (show) rainNow.text = driver.LiveRain < 0.05f ? "The weather isn't raining right now."
+                                       : $"The weather's rain right now: {(driver.LiveRain < 0.5f ? "light" : "heavy")}.";
+            });
+            EnvSlider(rain, "Without rain", 0f, 1f, () => fx().rainRipples, v => fx().rainRipples = v,
+                "Ripples the water has even when it isn't raining (a drizzly look). 0 = none.");
+            var preview = DesignerUI.SliderRow(rain, "Try rain (test)", 0f, 1f, driver.PreviewRain, v => driver.PreviewRain = v);
+            Tooltip.Add(preview.Root.gameObject, preview.Label, "See the ripples as if it were raining this hard. Not saved.");
             EnvSlider(rain, "Around you (m)", 1f, 100f, () => fx().rippleRadius, v => fx().rippleRadius = v, "How far around the camera ripples appear.");
-            EnvSlider(rain, "Per second", 0f, 2000f, () => fx().ripplesPerSecond, v => fx().ripplesPerSecond = v, "Ripples per second at full rain.", "0");
+            EnvSlider(rain, "Per second", 0f, 2000f, () => fx().ripplesPerSecond, v => fx().ripplesPerSecond = v, "Ripples per second in the heaviest rain.", "0");
             EnvSlider(rain, "Smallest (m)", 0.05f, 3f, () => fx().rippleSize.x, v => fx().rippleSize = new Vector2(v, Mathf.Max(v, fx().rippleSize.y)), "Size of the smallest ripples.");
             EnvSlider(rain, "Largest (m)", 0.05f, 3f, () => fx().rippleSize.y, v => fx().rippleSize = new Vector2(Mathf.Min(v, fx().rippleSize.x), v), "Size of the largest ripples.");
             EnvSlider(rain, "Lasts (s)", 0.05f, 3f, () => fx().rippleLife, v => fx().rippleLife = v, "How long one ripple lasts.");

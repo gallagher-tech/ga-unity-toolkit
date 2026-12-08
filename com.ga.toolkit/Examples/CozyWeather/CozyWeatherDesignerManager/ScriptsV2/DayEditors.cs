@@ -59,6 +59,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
 
         protected float Day => Driver.SunPosition;
         public bool Visible => Window != null && Window.Visible;
+        public RectTransform WindowRect => Window.Rect;
 
         #region Building
 

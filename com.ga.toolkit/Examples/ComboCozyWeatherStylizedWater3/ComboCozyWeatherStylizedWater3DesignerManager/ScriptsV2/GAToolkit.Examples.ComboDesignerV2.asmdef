@@ -1,0 +1,28 @@
+{
+    "name": "GAToolkit.Examples.ComboDesignerV2",
+    "rootNamespace": "GAToolkit.Examples.ComboDesignerV2",
+    "references": [
+        "GAToolkit.Examples.CozyDesignerV2",
+        "GAToolkit.Examples.StylizedWater3DesignerV2",
+        "GAToolkit.Examples.DesignerKit",
+        "DistantLands.Cozy.Runtime",
+        "GAToolkit.Water",
+        "GAToolkit.Water.StylizedWater3",
+        "sc.stylizedwater3.runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GA_COZY",
+        "GA_STYLIZEDWATER3"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
