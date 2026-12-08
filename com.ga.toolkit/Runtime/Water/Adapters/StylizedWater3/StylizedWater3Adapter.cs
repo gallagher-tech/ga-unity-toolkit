@@ -113,9 +113,28 @@ namespace GAToolkit.Water.StylizedWater3Integration
             return material;
         }
 
+        private bool materialHandedOver;
+
+        /// <summary>
+        /// Hands the adapter a material that something else drives (e.g. a designer's water
+        /// environment). The water shows it and floating objects follow its waves, and the adapter
+        /// stops writing water-state values into it. Call again whenever the material is replaced.
+        /// </summary>
+        public void UseMaterial(Material m, WaveProfile profile)
+        {
+            if (waterObject == null) waterObject = GetComponent<WaterObject>();
+            if (waterObject == null && WaterObject.Instances.Count > 0) waterObject = WaterObject.Instances[0];
+            materialHandedOver = true;
+            waveProfile = profile;
+            if (waveProfile != null && waveProfile.averageSteepness <= 0f) waveProfile.RecalculateAverages();
+            if (m == null || m == material) return;
+            material = m;
+            if (waterObject != null) waterObject.AssignMaterial(m);
+        }
+
         public override void ApplyWater(in ResolvedWater water)
         {
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || materialHandedOver) return;
             Material m = EnsureMaterial();
             if (m == null) return;
 
@@ -184,7 +203,12 @@ namespace GAToolkit.Water.StylizedWater3Integration
             if (!m.IsKeywordEnabled(ShaderParams.Keywords.Waves)) return true;
 
             Vector4 dir = m.GetVector(ShaderParams.Properties._Direction);
-            float speed = m.GetFloat(ShaderParams.Properties._Speed) * m.GetFloat(ShaderParams.Properties._WaveSpeed);
+            // Match SW3's shader, not its Gerstner.cs: with normal time the shader applies the animation
+            // speed twice to waves (TIME_VERTEX already includes _Speed, then it multiplies by _Speed again).
+            // With a custom time its unbracketed macro swallows the first one, so it's applied once.
+            float animationSpeed = m.GetFloat(ShaderParams.Properties._Speed);
+            float speed = (WaterObject.CustomTime > 0f ? animationSpeed : animationSpeed * animationSpeed)
+                          * m.GetFloat(ShaderParams.Properties._WaveSpeed);
             float frequency = m.GetFloat(ShaderParams.Properties._WaveFrequency);
             int layers = Mathf.RoundToInt(m.GetFloat(ShaderParams.Properties._WaveMaxLayers));
             float waveHeight = m.GetFloat(ShaderParams.Properties._WaveHeight);
