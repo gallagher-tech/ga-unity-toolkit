@@ -28,10 +28,17 @@ namespace GAToolkit.Examples.DesignerKit
         private static bool hdr;
         private static Action<Color> onChange;
 
+        /// <summary>Goes up by one each time the picker is opened, so a caller can tell whether it's still the one being edited.</summary>
+        public static int OpenCount { get; private set; }
+
+        /// <summary>True while the picker window is showing.</summary>
+        public static bool IsOpen => window != null && window.Visible;
+
         public static void Open(string title, Color color, bool isHdr, Action<Color> changed)
         {
             if (Canvas == null) return;
             if (window == null) Build();
+            OpenCount++;
 
             hdr = isHdr;
             onChange = changed;

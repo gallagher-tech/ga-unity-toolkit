@@ -34,6 +34,8 @@ namespace GAToolkit.Examples.DesignerKit
 
             public static float FontSize = 14f;
             public static float SmallFontSize = 12f;
+            /// <summary>Notes and captions: body size, told apart by their dim colour.</summary>
+            public static float NoteFontSize = 14f;
             public static float TitleFontSize = 15f;
             public static float RowHeight = 26f;
             public static float LabelWidth = 150f;
@@ -91,7 +93,7 @@ namespace GAToolkit.Examples.DesignerKit
 
         public static Image AddImage(GameObject go, Color color, bool raycast = true)
         {
-            var image = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            if (!go.TryGetComponent<Image>(out var image)) image = go.AddComponent<Image>();
             image.color = color;
             image.raycastTarget = raycast;
             return image;
@@ -115,7 +117,7 @@ namespace GAToolkit.Examples.DesignerKit
         public static LayoutElement Layout(Component c, float preferredWidth = -1f, float flexibleWidth = -1f,
             float preferredHeight = -1f, float minHeight = -1f)
         {
-            var le = c.GetComponent<LayoutElement>() ?? c.gameObject.AddComponent<LayoutElement>();
+            if (!c.TryGetComponent<LayoutElement>(out var le)) le = c.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = preferredWidth;
             le.flexibleWidth = flexibleWidth;
             le.preferredHeight = preferredHeight;
@@ -198,10 +200,14 @@ namespace GAToolkit.Examples.DesignerKit
             Layout(rect, preferredWidth: 20f, flexibleWidth: 0f);
             var toggle = rect.gameObject.AddComponent<Toggle>();
 
+            // A light outline so the box stands out on the dark window, with a bright tick-square when on.
             var box = NewRect("Box", rect);
             box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
             box.sizeDelta = new Vector2(18f, 18f);
-            var boxImage = AddImage(box.gameObject, Style.Field);
+            var boxImage = AddImage(box.gameObject, Style.TextDim);
+            var inner = NewRect("Inner", box);
+            Stretch(inner, 2f, 2f, 2f, 2f);
+            AddImage(inner.gameObject, Style.WindowBackground, false);
 
             var check = NewRect("Check", box);
             Stretch(check, 4f, 4f, 4f, 4f);
@@ -249,10 +255,60 @@ namespace GAToolkit.Examples.DesignerKit
             input.targetGraphic = bg;
             input.contentType = contentType;
             input.lineType = TMP_InputField.LineType.SingleLine;
+            // Unity's default caret is dark grey, which vanishes on the dark field: make it bright and thicker.
+            input.customCaretColor = true;
+            input.caretColor = Style.Accent;
+            input.caretWidth = 2;
+            input.caretBlinkRate = 0.85f;
+            input.selectionColor = new Color(Style.Accent.r, Style.Accent.g, Style.Accent.b, 0.45f);
+            // The field makes its caret when it's switched on, and only if its text is hooked up by then.
+            // AddComponent switched it on before that, so switch it off and on again to get the caret made.
+            input.enabled = false;
+            input.enabled = true;
+            rect.gameObject.AddComponent<TextPointer>();
             input.SetTextWithoutNotify(value ?? "");
             if (onChange != null) input.onValueChanged.AddListener(v => onChange(v));
             if (onEndEdit != null) input.onEndEdit.AddListener(v => onEndEdit(v));
             return input;
+        }
+
+        /// <summary>
+        /// Adds a scroll bar down the right edge of a scroll view. It only shows when the content is
+        /// taller than the view, and the view narrows to make room for it.
+        /// </summary>
+        /// <param name="bottomGap">Space left under the bar, e.g. for a window's resize corner.</param>
+        public static Scrollbar AddVerticalScrollbar(ScrollRect scroll, float bottomGap = 0f)
+        {
+            const float width = 10f;
+            var rect = NewRect("Scrollbar", scroll.transform);
+            rect.anchorMin = new Vector2(1f, 0f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.offsetMin = new Vector2(-width - 2f, bottomGap);
+            rect.offsetMax = new Vector2(-2f, -2f);
+            AddImage(rect.gameObject, Style.Section);
+
+            var area = NewRect("Sliding Area", rect);
+            Stretch(area, 1f, 1f, 1f, 1f);
+            var handle = NewRect("Handle", area);
+            handle.offsetMin = handle.offsetMax = Vector2.zero;
+            var handleImage = AddImage(handle.gameObject, Style.FieldHover);
+
+            var bar = rect.gameObject.AddComponent<Scrollbar>();
+            bar.handleRect = handle;
+            bar.targetGraphic = handleImage;
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            var colors = bar.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.35f, 1.35f, 1.35f, 1f);
+            colors.pressedColor = new Color(1.6f, 1.6f, 1.6f, 1f);
+            colors.colorMultiplier = 1.5f;
+            bar.colors = colors;
+
+            scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+            scroll.verticalScrollbarSpacing = 2f;
+            return bar;
         }
 
         public static Slider Slider(Transform parent, float min, float max, float value, Action<float> onChange, bool wholeNumbers = false)
@@ -401,7 +457,7 @@ namespace GAToolkit.Examples.DesignerKit
 
         public static TextMeshProUGUI Note(Transform parent, string text, Color? color = null)
         {
-            var t = Text(parent, text, Style.SmallFontSize, color ?? Style.TextDim);
+            var t = Text(parent, text, Style.NoteFontSize, color ?? Style.TextDim);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.overflowMode = TextOverflowModes.Overflow;
             return t;
@@ -623,6 +679,7 @@ namespace GAToolkit.Examples.DesignerKit
                 scrollRect.horizontal = false;
                 scrollRect.movementType = ScrollRect.MovementType.Clamped;
                 scrollRect.scrollSensitivity = 30f;
+                DesignerUI.AddVerticalScrollbar(scrollRect, 16f);
                 window.Content = content;
             }
             else
@@ -647,15 +704,72 @@ namespace GAToolkit.Examples.DesignerKit
 
         public void SetVisible(bool visible)
         {
+            // Showing an already open window still brings it to the front (it may be behind another).
+            if (visible) transform.SetAsLastSibling();
             if (gameObject.activeSelf == visible) return;
             gameObject.SetActive(visible);
-            if (visible) transform.SetAsLastSibling();
             VisibilityChanged?.Invoke(visible);
         }
 
         public void Toggle() => SetVisible(!Visible);
 
         public void OnPointerDown(PointerEventData eventData) => transform.SetAsLastSibling();
+    }
+
+    /// <summary>Shows an I-shaped text pointer while the mouse is over a text box.</summary>
+    internal class TextPointer : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        private static Texture2D beam;
+        private static TextPointer hovered;
+
+        public void OnPointerEnter(PointerEventData e)
+        {
+            hovered = this;
+            Cursor.SetCursor(Beam(), new Vector2(16f, 16f), CursorMode.Auto);
+        }
+
+        public void OnPointerExit(PointerEventData e) => Release();
+        private void OnDisable() => Release();
+
+        private void Release()
+        {
+            if (hovered != this) return;
+            hovered = null;
+            Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+        }
+
+        /// <summary>A 32x32 I-beam: white with a black outline so it shows on light and dark.</summary>
+        private static Texture2D Beam()
+        {
+            if (beam != null) return beam;
+            const int n = 32;
+            var shape = new bool[n, n];
+            for (int y = 6; y <= 25; y++) shape[15, y] = shape[16, y] = true; // stem
+            for (int x = 12; x <= 19; x++)
+            {
+                if (x == 15 || x == 16) continue;
+                shape[x, 6] = shape[x, 25] = true; // feet and top
+            }
+            var pixels = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    bool outline = false;
+                    if (!shape[x, y])
+                        for (int dy = -1; dy <= 1 && !outline; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                int ax = x + dx, ay = y + dy;
+                                if (ax >= 0 && ay >= 0 && ax < n && ay < n && shape[ax, ay]) { outline = true; break; }
+                            }
+                    pixels[y * n + x] = shape[x, y] ? new Color32(255, 255, 255, 255)
+                                      : outline ? new Color32(0, 0, 0, 255) : new Color32(0, 0, 0, 0);
+                }
+            beam = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };
+            beam.SetPixels32(pixels);
+            beam.Apply(false);
+            return beam;
+        }
     }
 
     internal class WindowDragHandle : MonoBehaviour, IDragHandler
@@ -741,6 +855,7 @@ namespace GAToolkit.Examples.DesignerKit
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 30f;
+            DesignerUI.AddVerticalScrollbar(scroll, 4f);
 
             for (int i = 0; i < options.Count; i++)
             {
@@ -756,6 +871,68 @@ namespace GAToolkit.Examples.DesignerKit
         {
             if (open != null) UnityEngine.Object.Destroy(open);
             open = null;
+        }
+    }
+
+    /// <summary>
+    /// A warning box in the middle of the screen with Cancel and a confirm button. The rest of the
+    /// UI is dimmed and can't be clicked until one is chosen (Escape or clicking outside cancels).
+    /// </summary>
+    public static class ConfirmDialog
+    {
+        private static GameObject open;
+
+        public static void Show(Transform canvas, string title, string message, string confirmText, Action onConfirm)
+        {
+            Close();
+            var blocker = DesignerUI.NewRect("Confirm Blocker", canvas);
+            DesignerUI.Stretch(blocker);
+            DesignerUI.AddImage(blocker.gameObject, new Color(0f, 0f, 0f, 0.55f));
+            blocker.gameObject.AddComponent<Button>().onClick.AddListener(Close);
+            blocker.gameObject.AddComponent<EscapeCloses>();
+            blocker.SetAsLastSibling();
+            open = blocker.gameObject;
+
+            var box = DesignerUI.NewRect("Confirm", blocker);
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
+            box.anchoredPosition = Vector2.zero;
+            DesignerUI.AddImage(box.gameObject, DesignerUI.Style.WindowBackground);
+            var layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 14, 16);
+            layout.spacing = 12f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = box.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            box.sizeDelta = new Vector2(440f, 0f);
+            box.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;   // clicks on the box don't cancel
+
+            var heading = DesignerUI.Text(box, title, DesignerUI.Style.TitleFontSize + 2f, DesignerUI.Style.Text);
+            heading.fontStyle = FontStyles.Bold;
+            var body = DesignerUI.Text(box, message, DesignerUI.Style.FontSize, DesignerUI.Style.Text);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.overflowMode = TextOverflowModes.Overflow;
+
+            var buttons = DesignerUI.Row(box, "Buttons", 8f, 32f);
+            DesignerUI.Layout(DesignerUI.Label(buttons, "", 0f), flexibleWidth: 1f);   // pushes the buttons right
+            DesignerUI.Button(buttons, "Cancel", Close, 110f);
+            DesignerUI.Button(buttons, confirmText, () => { Close(); onConfirm?.Invoke(); }, 150f, DesignerUI.Style.AccentDim);
+        }
+
+        public static void Close()
+        {
+            if (open != null) UnityEngine.Object.Destroy(open);
+            open = null;
+        }
+
+        private class EscapeCloses : MonoBehaviour
+        {
+            void Update()
+            {
+                var keyboard = UnityEngine.InputSystem.Keyboard.current;
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Close();
+            }
         }
     }
 

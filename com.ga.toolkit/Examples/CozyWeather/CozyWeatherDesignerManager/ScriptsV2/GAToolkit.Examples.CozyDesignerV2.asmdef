@@ -1,0 +1,22 @@
+{
+    "name": "GAToolkit.Examples.CozyDesignerV2",
+    "rootNamespace": "GAToolkit.Examples.CozyDesignerV2",
+    "references": [
+        "GAToolkit.Examples.DesignerKit",
+        "DistantLands.Cozy.Runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GA_COZY"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
