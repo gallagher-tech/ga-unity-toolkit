@@ -2,8 +2,6 @@
     "name": "GAToolkit.Examples.CozyDesigner",
     "rootNamespace": "GAToolkit.Examples.CozyDesigner",
     "references": [
-        "GAToolkit.Weather",
-        "GAToolkit.Weather.Cozy",
         "GAToolkit.Examples.DesignerKit",
         "DistantLands.Cozy.Runtime",
         "Unity.InputSystem",

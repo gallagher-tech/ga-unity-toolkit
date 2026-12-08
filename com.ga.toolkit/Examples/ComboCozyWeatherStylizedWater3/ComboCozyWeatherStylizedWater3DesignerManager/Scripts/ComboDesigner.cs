@@ -1,30 +1,30 @@
 using System.Collections;
-using GAToolkit.Examples.CozyDesignerV2;
+using GAToolkit.Examples.CozyDesigner;
 using GAToolkit.Examples.DesignerKit;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using WaterDesigner = GAToolkit.Examples.StylizedWater3DesignerV2.StylizedWater3DesignerV2;
+using WaterDesigner = GAToolkit.Examples.StylizedWater3Designer.StylizedWater3Designer;
 
-namespace GAToolkit.Examples.ComboDesignerV2
+namespace GAToolkit.Examples.ComboDesigner
 {
     /// <summary>
-    /// Weather + water designer: the V2 weather designer and the V2 water designer in one screen,
+    /// Weather + water designer: the weather designer and the water designer in one screen,
     /// saved together as a pair. Rain ripples follow the weather's rain if the water's Follow the rain is on.
     ///
     /// Top row: New / Save / Save As for the pair and each part's saved state.
     /// Second row: the weather tabs. Third row: the water tabs. The water designer flies the camera.
     /// </summary>
-    [AddComponentMenu("GA Toolkit/Examples/Weather + Water Designer V2")]
+    [AddComponentMenu("GA Toolkit/Examples/Weather + Water Designer")]
     [DefaultExecutionOrder(90)] // before both designers build (100)
-    public class ComboDesignerV2 : MonoBehaviour
+    public class ComboDesigner : MonoBehaviour
     {
         [SerializeField, Tooltip("Leave empty to find it in the scene.")]
         private WeatherWaterDriver driver;
 
         [SerializeField, Tooltip("Leave empty to find it in the scene.")]
-        private CozyWeatherDesignerV2 weatherDesigner;
+        private CozyWeatherDesigner weatherDesigner;
 
         [SerializeField, Tooltip("Leave empty to find it in the scene.")]
         private WaterDesigner waterDesigner;
@@ -48,17 +48,17 @@ namespace GAToolkit.Examples.ComboDesignerV2
         void Awake()
         {
             if (driver == null) driver = FindAnyObjectByType<WeatherWaterDriver>();
-            if (weatherDesigner == null) weatherDesigner = FindAnyObjectByType<CozyWeatherDesignerV2>();
+            if (weatherDesigner == null) weatherDesigner = FindAnyObjectByType<CozyWeatherDesigner>();
             if (waterDesigner == null) waterDesigner = FindAnyObjectByType<WaterDesigner>();
             if (driver == null || weatherDesigner == null || waterDesigner == null)
             {
-                Debug.LogError("[Weather + Water Designer V2] Needs a Weather Water Driver, the Weather Designer V2 and the Water Designer V2 in the scene.", this);
+                Debug.LogError("[Weather + Water Designer] Needs a Weather Water Driver, the Weather Designer and the Water Designer in the scene.", this);
                 enabled = false;
                 return;
             }
 
             DesignerUI.EnsureEventSystem();
-            canvas = DesignerUI.CreateCanvas("Weather + Water Designer V2 UI", transform);
+            canvas = DesignerUI.CreateCanvas("Weather + Water Designer UI", transform);
             ColorPicker.Canvas = canvas.transform;
             Tooltip.Canvas = canvas.transform;
             // Both designers build into this canvas, under the pair's toolbar, and report here.

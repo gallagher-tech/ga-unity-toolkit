@@ -4,7 +4,7 @@ using DistantLands.Cozy;
 using DistantLands.Cozy.Data;
 using UnityEngine;
 
-namespace GAToolkit.Examples.CozyDesignerV2
+namespace GAToolkit.Examples.CozyDesigner
 {
     /// <summary>
     /// Puts a <see cref="CozyEnvironment"/> on the scene's COZY sphere while playing, and keeps it
@@ -21,7 +21,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
     /// profile assets are never edited. Everything is edited on copies; nothing is written to disk
     /// here (the designer's Save does that).
     /// </summary>
-    [AddComponentMenu("GA Toolkit/Examples/Cozy Environment Driver (Designer V2)")]
+    [AddComponentMenu("GA Toolkit/Examples/Cozy Environment Driver")]
     [DefaultExecutionOrder(-50)] // set the clock before COZY reads it
     public class CozyEnvironmentDriver : MonoBehaviour
     {

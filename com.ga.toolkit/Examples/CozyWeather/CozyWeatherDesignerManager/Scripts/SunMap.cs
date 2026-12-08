@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace GAToolkit.Examples.CozyDesignerV2
+namespace GAToolkit.Examples.CozyDesigner
 {
     /// <summary>
     /// A small map of the sky seen from above, for the Sun tab. The middle is straight overhead and

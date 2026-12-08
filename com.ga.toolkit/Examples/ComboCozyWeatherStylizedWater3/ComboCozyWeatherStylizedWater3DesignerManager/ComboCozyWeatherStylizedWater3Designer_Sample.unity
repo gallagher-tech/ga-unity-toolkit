@@ -320,6 +320,10 @@ GameObject:
   - component: {fileID: 106}
   - component: {fileID: 107}
   - component: {fileID: 108}
+  - component: {fileID: 109}
+  - component: {fileID: 110}
+  - component: {fileID: 111}
+  - component: {fileID: 112}
   m_Layer: 0
   m_Name: Infrastructure
   m_TagString: Untagged
@@ -418,7 +422,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6b116290a70440bda094cca88160eb0c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GAToolkit.Examples.StylizedWater3DesignerV2::GAToolkit.Examples.StylizedWater3DesignerV2.WaterEnvironmentDriver
+  m_EditorClassIdentifier: GAToolkit.Examples.StylizedWater3Designer::GAToolkit.Examples.StylizedWater3Designer.WaterEnvironmentDriver
   environment: {fileID: 0}
   waterObject: {fileID: 900000002}
   adapter: {fileID: 105}
@@ -435,7 +439,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dcb7a3b5173a4d28b8b9e840a8d6400e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GAToolkit.Examples.StylizedWater3DesignerV2::GAToolkit.Examples.StylizedWater3DesignerV2.StylizedWater3DesignerV2
+  m_EditorClassIdentifier: GAToolkit.Examples.StylizedWater3Designer::GAToolkit.Examples.StylizedWater3Designer.StylizedWater3Designer
   driver: {fileID: 107}
   saveFolder: Assets/Water Designer/Environments
   crateTemplate: {fileID: 600}
@@ -447,6 +451,69 @@ MonoBehaviour:
   cameraLook: 1
   lookSensitivity: 0.15
   flySpeed: 8
+--- !u!114 &109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f757cf8354cba932ec7f070552322c89, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  environment: {fileID: 0}
+  sphere: {fileID: 0}
+  takeOverFromCozyWeather: 1
+--- !u!114 &110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18fb594562ae34831c9874021c17812e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  driver: {fileID: 109}
+  saveFolder: Assets/Weather Water Designer/Environments
+  textureLibrary: []
+  cameraLook: 0
+  lookSensitivity: 0.15
+--- !u!114 &111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5de10c2016f484bae3432cd820b76b6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  environment: {fileID: 0}
+  weather: {fileID: 109}
+  water: {fileID: 107}
+--- !u!114 &112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b855c5c4b9b24920a48e019e7d9539aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  driver: {fileID: 111}
+  weatherDesigner: {fileID: 110}
+  waterDesigner: {fileID: 108}
+  saveFolder: Assets/Weather Water Designer/Environments
 --- !u!1001 &900000001
 PrefabInstance:
   m_ObjectHideFlags: 0

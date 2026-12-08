@@ -1,7 +1,7 @@
 using DistantLands.Cozy;
 using UnityEngine;
 
-namespace GAToolkit.Examples.CozyDesignerV2
+namespace GAToolkit.Examples.CozyDesigner
 {
     /// <summary>
     /// Reading and editing COZY's per-value "same all day" / "changes through the day" settings

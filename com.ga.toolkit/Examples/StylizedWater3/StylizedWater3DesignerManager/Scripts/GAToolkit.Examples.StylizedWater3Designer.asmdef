@@ -3,8 +3,8 @@
     "rootNamespace": "GAToolkit.Examples.StylizedWater3Designer",
     "references": [
         "GAToolkit.Water",
-        "GAToolkit.Weather",
-        "GAToolkit.Weather.Water",
+        "GAToolkit.Water.StylizedWater3",
+        "sc.stylizedwater3.runtime",
         "GAToolkit.Examples.DesignerKit",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
@@ -16,7 +16,9 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": false,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "GA_STYLIZEDWATER3"
+    ],
     "versionDefines": [],
     "noEngineReferences": false
 }

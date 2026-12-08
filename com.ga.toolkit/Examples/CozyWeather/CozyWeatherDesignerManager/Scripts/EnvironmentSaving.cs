@@ -5,10 +5,10 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
 
-namespace GAToolkit.Examples.CozyDesignerV2
+namespace GAToolkit.Examples.CozyDesigner
 {
     /// <summary>
-    /// Saving for the V2 weather designer (editor only; in a build, Save just reports that).
+    /// Saving for the weather designer (editor only; in a build, Save just reports that).
     /// The environment is one asset with its atmosphere stored inside it. Assets inside packages
     /// (COZY's, the toolkit's) are never overwritten: saving then makes a new asset instead.
     /// When Play stops, the scene's driver is pointed at the last saved environment.
@@ -52,7 +52,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
             driver.SetSource(target);
             string saved = AssetDatabase.GetAssetPath(target);
             SessionState.SetString(PendingKey, saved);
-            Debug.Log($"[Weather Designer V2] Saved environment to {saved}.", target);
+            Debug.Log($"[Weather Designer] Saved environment to {saved}.", target);
             return "Saved to " + saved + ". The scene will use it after Play stops.";
 #else
             return "Saving only works in the Unity editor.";
@@ -71,7 +71,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
         }
 
 #if UNITY_EDITOR
-        private const string PendingKey = "GAToolkit.CozyDesignerV2.PendingEnvironment";
+        private const string PendingKey = "GAToolkit.CozyDesigner.PendingEnvironment";
         private const string NoneMarker = "<none>";
 
         /// <summary>Puts the working atmosphere inside the environment asset.</summary>
@@ -133,8 +133,8 @@ namespace GAToolkit.Examples.CozyDesignerV2
                 so.ApplyModifiedProperties();
                 EditorSceneManager.MarkSceneDirty(driver.gameObject.scene);
                 Debug.Log(asset == null
-                    ? $"[Weather Designer V2] {driver.gameObject.scene.name} no longer uses a saved environment (New). Save the scene to keep it."
-                    : $"[Weather Designer V2] {driver.gameObject.scene.name} now uses {path}. Save the scene to keep it.", driver);
+                    ? $"[Weather Designer] {driver.gameObject.scene.name} no longer uses a saved environment (New). Save the scene to keep it."
+                    : $"[Weather Designer] {driver.gameObject.scene.name} now uses {path}. Save the scene to keep it.", driver);
             }
         }
 #endif

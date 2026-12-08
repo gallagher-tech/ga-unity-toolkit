@@ -1,13 +1,13 @@
 using System.IO;
-using GAToolkit.Examples.CozyDesignerV2;
-using GAToolkit.Examples.StylizedWater3DesignerV2;
+using GAToolkit.Examples.CozyDesigner;
+using GAToolkit.Examples.StylizedWater3Designer;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
 
-namespace GAToolkit.Examples.ComboDesignerV2
+namespace GAToolkit.Examples.ComboDesigner
 {
     /// <summary>
     /// Saving for the combined weather + water designer (editor only). Three assets: the pair
@@ -70,7 +70,7 @@ namespace GAToolkit.Examples.ComboDesignerV2
             driver.SetSource(pair);
             string saved = AssetDatabase.GetAssetPath(pair);
             SessionState.SetString(PendingKey, saved);
-            Debug.Log($"[Weather + Water Designer V2] Saved {saved} (weather: {AssetDatabase.GetAssetPath(pair.weather)}, water: {AssetDatabase.GetAssetPath(pair.water)}).", pair);
+            Debug.Log($"[Weather + Water Designer] Saved {saved} (weather: {AssetDatabase.GetAssetPath(pair.weather)}, water: {AssetDatabase.GetAssetPath(pair.water)}).", pair);
             string what = newName != null ? "weather and water" : parts == 0 ? "no changes" : parts == 2 ? "weather and water" : changes.weather ? "weather" : "water";
             return $"Saved {pair.name} ({what}). The scene will use it after Play stops.";
 #else
@@ -120,7 +120,7 @@ namespace GAToolkit.Examples.ComboDesignerV2
         #endregion
 
 #if UNITY_EDITOR
-        private const string PendingKey = "GAToolkit.ComboDesignerV2.PendingEnvironment";
+        private const string PendingKey = "GAToolkit.ComboDesigner.PendingEnvironment";
         private const string NoneMarker = "<none>";
 
         private static bool Writable(Object asset)
@@ -164,8 +164,8 @@ namespace GAToolkit.Examples.ComboDesignerV2
                 so.ApplyModifiedProperties();
                 EditorSceneManager.MarkSceneDirty(driver.gameObject.scene);
                 Debug.Log(asset == null
-                    ? $"[Weather + Water Designer V2] {driver.gameObject.scene.name} no longer uses a saved pair (New). Save the scene to keep it."
-                    : $"[Weather + Water Designer V2] {driver.gameObject.scene.name} now uses {path}. Save the scene to keep it.", driver);
+                    ? $"[Weather + Water Designer] {driver.gameObject.scene.name} no longer uses a saved pair (New). Save the scene to keep it."
+                    : $"[Weather + Water Designer] {driver.gameObject.scene.name} now uses {path}. Save the scene to keep it.", driver);
             }
         }
 #endif

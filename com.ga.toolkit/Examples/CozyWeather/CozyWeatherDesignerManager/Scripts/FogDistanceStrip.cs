@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace GAToolkit.Examples.CozyDesignerV2
+namespace GAToolkit.Examples.CozyDesigner
 {
     /// <summary>
     /// A side view of the fog for "Colour by distance": you on the left, the horizon on the right,

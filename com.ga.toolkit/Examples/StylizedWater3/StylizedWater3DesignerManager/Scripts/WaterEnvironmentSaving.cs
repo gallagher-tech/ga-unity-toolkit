@@ -5,10 +5,10 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
 
-namespace GAToolkit.Examples.StylizedWater3DesignerV2
+namespace GAToolkit.Examples.StylizedWater3Designer
 {
     /// <summary>
-    /// Saving for the V2 water designer (editor only; in a build, Save just reports that).
+    /// Saving for the water designer (editor only; in a build, Save just reports that).
     /// The environment is one asset with its SW3 material stored inside it. Assets inside packages
     /// (the toolkit's) are never overwritten: saving then makes a new asset instead.
     /// When Play stops, the scene's driver is pointed at the last saved environment.
@@ -52,7 +52,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             driver.SetSource(target);
             string saved = AssetDatabase.GetAssetPath(target);
             SessionState.SetString(PendingKey, saved);
-            Debug.Log($"[Water Designer V2] Saved water environment to {saved}.", target);
+            Debug.Log($"[Water Designer] Saved water environment to {saved}.", target);
             return "Saved to " + saved + ". The scene will use it after Play stops.";
 #else
             return "Saving only works in the Unity editor.";
@@ -71,7 +71,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
         }
 
 #if UNITY_EDITOR
-        private const string PendingKey = "GAToolkit.WaterDesignerV2.PendingEnvironment";
+        private const string PendingKey = "GAToolkit.WaterDesigner.PendingEnvironment";
         private const string NoneMarker = "<none>";
 
         /// <summary>Puts the working SW3 material inside the environment asset.</summary>
@@ -133,8 +133,8 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
                 so.ApplyModifiedProperties();
                 EditorSceneManager.MarkSceneDirty(driver.gameObject.scene);
                 Debug.Log(asset == null
-                    ? $"[Water Designer V2] {driver.gameObject.scene.name} no longer uses a saved water environment (New). Save the scene to keep it."
-                    : $"[Water Designer V2] {driver.gameObject.scene.name} now uses {path}. Save the scene to keep it.", driver);
+                    ? $"[Water Designer] {driver.gameObject.scene.name} no longer uses a saved water environment (New). Save the scene to keep it."
+                    : $"[Water Designer] {driver.gameObject.scene.name} now uses {path}. Save the scene to keep it.", driver);
             }
         }
 #endif
@@ -164,7 +164,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
     [InitializeOnLoad]
     internal static class KeepAfterPlay
     {
-        private const string KeptKey = "GAToolkit.WaterDesignerV2.Kept";
+        private const string KeptKey = "GAToolkit.WaterDesigner.Kept";
 
         [System.Serializable]
         private class Record
@@ -220,7 +220,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
                 var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(r.scene);
                 var type = System.Type.GetType(r.type);
                 var go = scene.IsValid() ? Find(scene, r.path) : null;
-                if (go == null || type == null) { Debug.LogWarning($"[Water Designer V2] Couldn't find '{r.path}' to keep its settings."); continue; }
+                if (go == null || type == null) { Debug.LogWarning($"[Water Designer] Couldn't find '{r.path}' to keep its settings."); continue; }
                 var same = go.GetComponents(type);
                 if (r.index < 0 || r.index >= same.Length) continue;
                 var target = same[r.index];
@@ -249,7 +249,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(target);
                 EditorSceneManager.MarkSceneDirty(scene);
-                Debug.Log($"[Water Designer V2] Kept the Play-mode settings of '{r.path}' ({type.Name}). Save the scene to keep them.", target);
+                Debug.Log($"[Water Designer] Kept the Play-mode settings of '{r.path}' ({type.Name}). Save the scene to keep them.", target);
             }
         }
 

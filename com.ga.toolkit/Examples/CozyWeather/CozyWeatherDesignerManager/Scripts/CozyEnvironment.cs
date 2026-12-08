@@ -4,10 +4,10 @@ using DistantLands.Cozy;
 using DistantLands.Cozy.Data;
 using UnityEngine;
 
-namespace GAToolkit.Examples.CozyDesignerV2
+namespace GAToolkit.Examples.CozyDesigner
 {
     /// <summary>
-    /// Everything the V2 weather designer sets for one scene, in one asset: sun, sky, clouds and
+    /// Everything the weather designer sets for one scene, in one asset: sun, sky, clouds and
     /// weather elements. Each value lives in exactly one place, so changing one never changes
     /// another, and no COZY weather profile is involved.
     ///
@@ -15,7 +15,7 @@ namespace GAToolkit.Examples.CozyDesignerV2
     /// asset (a copy; COZY's own profiles are never edited). Each of those values is either the
     /// same all day or changes through the day (COZY's "constant" / "interpolate" modes).
     /// </summary>
-    [CreateAssetMenu(menuName = "GA Toolkit/Weather/Cozy Environment (Designer V2)", fileName = "Cozy Environment")]
+    [CreateAssetMenu(menuName = "GA Toolkit/Weather/Cozy Environment", fileName = "Cozy Environment")]
     public class CozyEnvironment : ScriptableObject
     {
         [Tooltip("Sky, light, fog, sun and cloud colours. A copy stored inside this asset.")]

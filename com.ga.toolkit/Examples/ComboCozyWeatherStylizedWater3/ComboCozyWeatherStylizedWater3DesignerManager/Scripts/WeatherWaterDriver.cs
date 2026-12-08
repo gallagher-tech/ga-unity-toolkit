@@ -1,8 +1,8 @@
-using GAToolkit.Examples.CozyDesignerV2;
-using GAToolkit.Examples.StylizedWater3DesignerV2;
+using GAToolkit.Examples.CozyDesigner;
+using GAToolkit.Examples.StylizedWater3Designer;
 using UnityEngine;
 
-namespace GAToolkit.Examples.ComboDesignerV2
+namespace GAToolkit.Examples.ComboDesigner
 {
     /// <summary>
     /// Shows a <see cref="WeatherWaterEnvironment"/>: hands its weather and water to the two
@@ -10,7 +10,7 @@ namespace GAToolkit.Examples.ComboDesignerV2
     /// frame. Whether ripples follow it is the water's own setting (Rain, splashes, wakes tab).
     /// Works in Play mode only.
     /// </summary>
-    [AddComponentMenu("GA Toolkit/Examples/Weather Water Driver (Designer V2)")]
+    [AddComponentMenu("GA Toolkit/Examples/Weather Water Driver")]
     [DefaultExecutionOrder(-70)] // before both drivers read their environments
     public class WeatherWaterDriver : MonoBehaviour
     {

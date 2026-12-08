@@ -315,8 +315,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 101}
-  - component: {fileID: 102}
-  - component: {fileID: 103}
   - component: {fileID: 104}
   - component: {fileID: 105}
   - component: {fileID: 106}
@@ -344,50 +342,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &102
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c8fb392316c6c79479ee3e93d1ef00d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GAToolkit.Weather::GAToolkit.Weather.WeatherManager
-  initialState: {fileID: 11400000, guid: af089dc23f08e47919732903500c10ce, type: 2}
-  interruptPolicy: 0
-  startHour: 11
-  hoursPerSecond: 0
-  minimumSecondsBetweenStrikes: 1.5
-  defaultWindDirection: {x: 0, y: 0, z: 1}
-  onTransitionStarted:
-    m_PersistentCalls:
-      m_Calls: []
-  onTransitionComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  onLightningStrike:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &103
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1caee77803d015f4f9ccebfafe4cf61a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GAToolkit.Weather.Cozy::GAToolkit.Weather.Cozy.CozyWeatherAdapter
-  weatherManager: {fileID: 102}
-  cozyWeather: {fileID: 0}
-  driveCozyClock: 1
-  strikeThunder: {fileID: 0}
-  look: {fileID: 0}
 --- !u!114 &104
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -400,7 +354,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 605488cf659fdc3a268f69106c6a58d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GAToolkit.Water::GAToolkit.Water.WaterManager
-  initialState: {fileID: 11400000, guid: 127984036553f96035eaddc8ae475e18, type: 2}
+  initialState: {fileID: 0}
   fallbackWaterLevel: 0
   onTransitionStarted:
     m_PersistentCalls:
@@ -462,51 +416,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cad54637987df1344a7fea5cd30b06ec, type: 3}
+  m_Script: {fileID: 11500000, guid: 6b116290a70440bda094cca88160eb0c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GAToolkit.Weather.Water::GAToolkit.Weather.WaterBridge.WeatherWaterBridge
-  weatherManager: {fileID: 102}
+  m_EditorClassIdentifier: GAToolkit.Examples.StylizedWater3Designer::GAToolkit.Examples.StylizedWater3Designer.WaterEnvironmentDriver
+  environment: {fileID: 0}
+  waterObject: {fileID: 900000002}
+  adapter: {fileID: 105}
   waterManager: {fileID: 104}
-  windInfluence: 0.75
-  windSource: 0
-  windToWaveHeight:
-    serializedVersion: 2
-    m_Curve:
-    - {serializedVersion: 3, time: 0, value: 0.3, inSlope: 0, outSlope: 0, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    - {serializedVersion: 3, time: 0.5, value: 1, inSlope: 2.5, outSlope: 2.5, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    - {serializedVersion: 3, time: 1, value: 3, inSlope: 0, outSlope: 0, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  windToWaveSpeed:
-    serializedVersion: 2
-    m_Curve:
-    - {serializedVersion: 3, time: 0, value: 0.7, inSlope: 0.9, outSlope: 0.9, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    - {serializedVersion: 3, time: 1, value: 1.6, inSlope: 0.9, outSlope: 0.9, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  windToFoam:
-    serializedVersion: 2
-    m_Curve:
-    - {serializedVersion: 3, time: 0, value: 0, inSlope: 0, outSlope: 0, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    - {serializedVersion: 3, time: 0.5, value: 0.05, inSlope: 0.5, outSlope: 0.5, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    - {serializedVersion: 3, time: 1, value: 0.6, inSlope: 0, outSlope: 0, tangentMode: 0, weightedMode: 0, inWeight: 0, outWeight: 0}
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  pairingInfluence: 1
-  pairings:
-  - weather: {fileID: 11400000, guid: af089dc23f08e47919732903500c10ce, type: 2}
-    water: {fileID: 11400000, guid: 127984036553f96035eaddc8ae475e18, type: 2}
-  - weather: {fileID: 11400000, guid: 2131fd3551dcff45fe6f7c6d9ca6761e, type: 2}
-    water: {fileID: 11400000, guid: 673e1cd51b54584ec90e7f258648feb5, type: 2}
-  - weather: {fileID: 11400000, guid: 58315a4ece4abe168b798ae6beee2b5d, type: 2}
-    water: {fileID: 11400000, guid: 673e1cd51b54584ec90e7f258648feb5, type: 2}
-  - weather: {fileID: 11400000, guid: 8d97b6dc589f9cd0b29f8de3f5bce611, type: 2}
-    water: {fileID: 11400000, guid: 38ac9007d3aed3c8cee85de9fd8fef13, type: 2}
-  rainInfluence: 1
-  sleetAsRain: 0.5
+  effects: {fileID: 106}
 --- !u!114 &108
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -516,23 +433,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9a9c767f4bcd3cfdee73c908bdb9087, type: 3}
+  m_Script: {fileID: 11500000, guid: dcb7a3b5173a4d28b8b9e840a8d6400e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GAToolkit.Examples.StylizedWater3Designer::GAToolkit.Examples.StylizedWater3Designer.StylizedWater3Designer
-  waterManager: {fileID: 104}
-  weatherManager: {fileID: 102}
-  bridge: {fileID: 107}
-  states:
-  - {fileID: 11400000, guid: 127984036553f96035eaddc8ae475e18, type: 2}
-  - {fileID: 11400000, guid: 673e1cd51b54584ec90e7f258648feb5, type: 2}
-  - {fileID: 11400000, guid: 38ac9007d3aed3c8cee85de9fd8fef13, type: 2}
-  weatherStates:
-  - {fileID: 11400000, guid: af089dc23f08e47919732903500c10ce, type: 2}
-  - {fileID: 11400000, guid: 2131fd3551dcff45fe6f7c6d9ca6761e, type: 2}
-  - {fileID: 11400000, guid: 58315a4ece4abe168b798ae6beee2b5d, type: 2}
-  - {fileID: 11400000, guid: 8d97b6dc589f9cd0b29f8de3f5bce611, type: 2}
-  saveFolder: Assets/Water Designer
-  includeSavedStates: 1
+  driver: {fileID: 107}
+  saveFolder: Assets/Water Designer/Environments
   crateTemplate: {fileID: 600}
   dropZone: {fileID: 701}
   boat: {fileID: 505}

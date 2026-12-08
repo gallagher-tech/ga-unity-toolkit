@@ -3,7 +3,7 @@ using GAToolkit.Water.StylizedWater3Integration;
 using StylizedWater3;
 using UnityEngine;
 
-namespace GAToolkit.Examples.StylizedWater3DesignerV2
+namespace GAToolkit.Examples.StylizedWater3Designer
 {
     /// <summary>
     /// Puts a <see cref="WaterEnvironment"/> on the scene's Stylized Water 3 surface while playing,
@@ -19,7 +19,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
     /// SW3's own materials and profiles are never edited. Everything is edited on copies; nothing
     /// is written to disk here (the designer's Save does that). Works in Play mode only.
     /// </summary>
-    [AddComponentMenu("GA Toolkit/Examples/Water Environment Driver (Designer V2)")]
+    [AddComponentMenu("GA Toolkit/Examples/Water Environment Driver")]
     [DefaultExecutionOrder(-60)] // before the WaterManager starts
     public class WaterEnvironmentDriver : MonoBehaviour, IWaterModifier
     {
@@ -113,7 +113,7 @@ namespace GAToolkit.Examples.StylizedWater3DesignerV2
             // The water manager only passes rain ripples on to the effects once it shows a state:
             // give it an empty one. The adapter ignores its values (the material is handed over).
             runtimeState = ScriptableObject.CreateInstance<WaterState>();
-            runtimeState.name = "Designer V2 (runtime)";
+            runtimeState.name = "Designer (runtime)";
             runtimeState.hideFlags = HideFlags.DontSave;
             waterManager.SetWaterImmediate(runtimeState);
             waterManager.Register(this);

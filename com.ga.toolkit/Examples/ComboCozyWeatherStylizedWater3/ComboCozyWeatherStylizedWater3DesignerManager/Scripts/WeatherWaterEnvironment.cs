@@ -1,8 +1,8 @@
-using GAToolkit.Examples.CozyDesignerV2;
-using GAToolkit.Examples.StylizedWater3DesignerV2;
+using GAToolkit.Examples.CozyDesigner;
+using GAToolkit.Examples.StylizedWater3Designer;
 using UnityEngine;
 
-namespace GAToolkit.Examples.ComboDesignerV2
+namespace GAToolkit.Examples.ComboDesigner
 {
     /// <summary>
     /// A weather environment and a water environment that belong together. The two parts stay

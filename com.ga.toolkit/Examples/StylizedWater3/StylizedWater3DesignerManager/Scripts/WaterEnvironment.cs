@@ -3,17 +3,17 @@ using GAToolkit.Water;
 using StylizedWater3;
 using UnityEngine;
 
-namespace GAToolkit.Examples.StylizedWater3DesignerV2
+namespace GAToolkit.Examples.StylizedWater3Designer
 {
     /// <summary>
-    /// Everything the V2 water designer sets for one scene's water, in one asset: how it looks and
+    /// Everything the water designer sets for one scene's water, in one asset: how it looks and
     /// moves, planar reflections, and the toolkit's water effects (rain ripples, splashes, wakes).
     ///
     /// The look is a copy of a Stylized Water 3 material stored inside this asset (SW3's own
     /// materials are never edited), so every SW3 setting and feature is available. The wave shape
     /// comes from an SW3 wave profile. Each value lives in exactly one place.
     /// </summary>
-    [CreateAssetMenu(menuName = "GA Toolkit/Water/Water Environment (Designer V2)", fileName = "Water Environment")]
+    [CreateAssetMenu(menuName = "GA Toolkit/Water/Water Environment", fileName = "Water Environment")]
     public class WaterEnvironment : ScriptableObject
     {
         [Tooltip("The water's look and motion: a copy of a Stylized Water 3 material, stored inside this asset.")]
