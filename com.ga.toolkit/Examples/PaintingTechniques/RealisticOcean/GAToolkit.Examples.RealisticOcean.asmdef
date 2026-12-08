@@ -1,0 +1,21 @@
+{
+    "name": "GAToolkit.Examples.RealisticOcean",
+    "rootNamespace": "GAToolkit.Examples.RealisticOcean",
+    "references": [
+        "sc.stylizedwater3.runtime",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GA_STYLIZEDWATER3"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
